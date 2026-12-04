@@ -87,7 +87,7 @@ def fig_alpha_curves(split="test_ood"):
     axs[0].set_ylim(-12, 12)
     h, l = axs[0].get_legend_handles_labels()
     axs[1].legend(h, l, loc="lower right", fontsize=8)
-    save(fig, "Fig1")
+    save(fig, "Fig3")
 
 
 def fig_annuli(split="test_ood"):
@@ -101,7 +101,7 @@ def fig_annuli(split="test_ood"):
     ax.set_ylabel("optimal gain in annulus")
     ax.set_ylim(0, 1.1)
     ax.legend(loc="lower left", fontsize=8)
-    save(fig, "Fig2")
+    save(fig, "Fig4")
 
 
 def fig_sensitivity(split="test_ood"):
@@ -139,7 +139,7 @@ def fig_sensitivity(split="test_ood"):
     ax.set_xlabel("shift of the 10 m truth (pixels, rows and columns)")
     ax.set_title("(b) misregistered reference", fontsize=8, color=INK, loc="left")
     ax.set_ylim(0.2, 1.05)
-    save(fig, "Fig4")
+    save(fig, "Fig7")
 
 
 def fig_criteria(name="dsen2", split="test_ood"):
@@ -162,7 +162,7 @@ def fig_criteria(name="dsen2", split="test_ood"):
         ax.set_xlabel("α")
         ax.ticklabel_format(axis="y", style="sci", scilimits=(-2, 3))
     fig.tight_layout(w_pad=1.2)
-    save(fig, "Fig3")
+    save(fig, "Fig6")
 
 
 if __name__ == "__main__":
