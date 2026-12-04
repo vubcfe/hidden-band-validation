@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+results/**/*.csv
+!results/pilot/**/*.csv
+paper/figs/
+paper/tables/
