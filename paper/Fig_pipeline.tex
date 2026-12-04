@@ -19,7 +19,9 @@
   box/.style={draw=cink, rounded corners=1.5pt, align=center, inner sep=3pt, minimum height=8mm, fill=white},
   data/.style={box, fill=black!4},
   op/.style={box, dashed, draw=cgrey},
-  net/.style={box, very thick, draw=cblue, fill=cblue!8, minimum width=17mm},
+  net/.style={box, very thick, draw=cblue, fill=cblue!8, text width=19mm},
+  cin/.style={box, text width=30mm},
+  cout/.style={box, text width=21mm},
   truth/.style={box, very thick, draw=corange, fill=corange!8},
   res/.style={box, very thick, draw=cgreen, fill=cgreen!8},
   lane/.style={draw=cgrey, rounded corners=3pt, inner sep=4pt},
@@ -37,11 +39,11 @@
 \draw[->] (D) -- (h20);
 
 % ---------------- training lane (Wald octave)
-\node[box, right=24mm of s2.east, anchor=west, yshift=-2mm] (tin)
+\node[cin, right=24mm of s2.east, anchor=west, yshift=-2mm] (tin)
   {input: $D_{0.29}h_{20}$ (40\,m)\\ + $D_{0.24}\,g_{-h}$ (20\,m)};
 \node[net, right=of tin] (ftr) {network $f$\\ (train)};
-\node[box, right=of ftr] (tout) {output\\ 20\,m};
-\node[truth, right=of tout] (tt) {target\\ $h_{20}$};
+\node[cout, right=of ftr] (tout) {output\\ 20\,m};
+\node[truth, text width=24mm, right=of tout] (tt) {target\\ $h_{20}$};
 \draw[->] (tin) -- (ftr);
 \draw[->] (ftr) -- (tout);
 \draw[<->, cgrey] (tout) -- node[above, font=\scriptsize]{L1} (tt);
@@ -51,10 +53,10 @@
 \node[res, font=\scriptsize, anchor=north east] (walda) at ($(lane1.south east)+(0,-1.5mm)$) {Wald octave: $\alpha^\ast\approx 1$ (calibrated)};
 
 % ---------------- evaluation lane (native octave)
-\node[box, below=27mm of tin] (nin) {input: $h_{20}$ (20\,m)\\ + $g_{-h}$ (10\,m)};
+\node[cin, below=27mm of tin] (nin) {input: $h_{20}$ (20\,m)\\ + $g_{-h}$ (10\,m)};
 \node[net, right=of nin] (fev) {network $f$\\ (same weights)};
-\node[box, right=of fev] (yhat) {$\hat y(\alpha)=U+\alpha R$\\ 10\,m};
-\node[truth, right=of yhat] (ht) {truth: measured $h$\\ 10\,m (unseen by $f$)};
+\node[cout, right=of fev] (yhat) {$\hat y(\alpha)=U+\alpha R$\\ 10\,m};
+\node[truth, text width=24mm, right=of yhat] (ht) {truth: measured $h$\\ 10\,m (unseen by $f$)};
 \draw[->] (nin) -- (fev);
 \draw[->] (fev) -- (yhat);
 \draw[<->, cgrey] (yhat) -- node[above, font=\scriptsize]{$\mathcal{H}$} (ht);
@@ -64,13 +66,14 @@
 \node[res, font=\scriptsize, anchor=north east, align=left] (alpha) at ($(lane2.south east)+(0,-1.5mm)$)
   {native octave: $\alpha^\ast_{\text{MSE}},\alpha^\ast_{\text{corr}}<1$ (over-injection);\ gain $\alpha_{\text{cal}}$ fitted on test blocks};
 
-% ---------------- connections (two buses: h20 and guides)
-\coordinate (bh) at ($(tin.west)+(-11mm,0)$);
-\coordinate (bg) at ($(tin.west)+(-5mm,0)$);
-\draw[->] (h20.east) -| (bh |- tin.west) |- ($(tin.west)+(0,2mm)$);
-\draw[->] (bh |- h20.east) |- ($(nin.west)+(0,2mm)$);
-\draw[->] (g.east) -| (bg |- tin.west) |- ($(tin.west)+(0,-2mm)$);
-\draw[->] (bg |- g.east) |- ($(nin.west)+(0,-2mm)$);
+% ---------------- connections: one bus carries h20 (from below) and the guides (joining) to both lanes
+\coordinate (xb) at ($(tin.west)+(-8mm,0)$);
+\draw[->] (h20.east) -| (xb |- tin.west) -- (tin.west);
+\draw (g.east) -- (xb |- g.east);
+\fill (xb |- g.east) circle (1.3pt);
+\draw[->] (xb |- nin.west) -- (nin.west);
+\fill (xb |- nin.west) circle (1.3pt);
+\node[font=\scriptsize, text=cgrey, anchor=east, align=right] at ($(xb |- g.east)!0.5!(xb |- nin.west)+(-0.8mm,0)$) {$h_{20}$,\\ $g_{-h}$};
 \draw[->, dashed, cblue, thick] (ftr.south) -- node[right, font=\scriptsize, text=cblue]{weights} (fev.north);
 \end{tikzpicture}
 \end{document}

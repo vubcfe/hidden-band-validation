@@ -52,9 +52,13 @@ def criteria_table():
     for k in ("dsen2", "edsr", "rcan", "B04"):
         for i, (s, lab) in enumerate(SPLITS[1:]):
             o = S[k][s]
+            # Q-based indices (D_s, R-Q) are numerically unstable on some SEN2NEON tiles (near-flat blocks,
+            # |Q| >> 1 in the per-tile statistics); they are not reported there.
+            q_ok = s != "sen2neon"
             L.append(" & ".join([NAMES[k] if i == 0 else "", BAND[k] if i == 0 else "", lab, f2(o["a_mse"]),
-                                 f2(o["ds_alpha"]), f"{o['ds_share']:.2f}", f2(o["drho_alpha"]), f"{o['drho_share']:.2f}",
-                                 f2(o["rq_alpha"])]) + r" \\")
+                                 f2(o["ds_alpha"]) if q_ok else "--", f"{o['ds_share']:.2f}" if q_ok else "--",
+                                 f2(o["drho_alpha"]), f"{o['drho_share']:.2f}",
+                                 f2(o["rq_alpha"]) if q_ok else "--"]) + r" \\")
         L.append(r"\addlinespace")
     L[-1] = r"\bottomrule"
     L.append(r"\end{tabular}")

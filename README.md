@@ -25,7 +25,7 @@ right amount of detail (alpha = 1) or too much (alpha < 1).
 | `paper/Fig_pipeline.tex` | Fig. 1 of the article (method diagram, TikZ) |
 | `paper/make_fig_map.py`, `paper/mapdata/` | Fig. 2 (study area: spatial blocks by split, SEN2NEON sites); `make_map_data.py` rebuilt `mapdata/blocks.json` from the packed patch file; borders from Natural Earth (public domain), NEON site coordinates from the NEON data portal |
 | `paper/make_fig_example.py`, `paper/data/example_tile.npz` | Fig. 5 (visual example: DSen2, B8 hidden, the OOD tile with the median HP-RMSE change); `compute` re-runs inference and needs the packed data and a trained checkpoint, `plot` needs only the npz |
-| `docs/online_resource_1.pdf` | Online Resource 1 of the article: register of all pre-registered tests with registration times, criteria, outcomes and deviations |
+| `docs/online_resource_1.pdf` | Online Resource 1 of the article: register of all pre-registered tests with criteria, outcomes and deviations |
 | `results/` | Summary JSON files of every stage and per-tile sufficient statistics (`*.csv.xz`) of stages v13-v15 |
 
 The stage labels (v1-v15, V1-V4, E1-E6) follow the register of pre-registered tests in Online Resource 1 of the
