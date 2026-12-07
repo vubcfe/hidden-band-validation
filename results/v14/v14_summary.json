@@ -1,0 +1,52 @@
+{
+ "splits": {
+  "sen2neon": {
+   "n_tiles": 352,
+   "n_units": 31,
+   "a_np": 1.03,
+   "a_wt": 1.31,
+   "a_wp": 1.06,
+   "a_corr": 1.2729245283018868,
+   "hp_np_a1": 0.9374124137139577,
+   "hp_np_oracle": 0.9374551460703524,
+   "med_a_tile_np": 1.04,
+   "wald_rmse_ratio_b8a": 0.46950407488505647,
+   "wald_rmse_ratio_all": 0.5202834110381978,
+   "d_cal_minus_1": -0.0022577420695318335,
+   "npos": 3,
+   "p_cal_vs_1": 0.0
+  },
+  "test": {
+   "n_tiles": 749,
+   "n_units": 10,
+   "a_np": 1.05,
+   "a_wt": 1.3,
+   "a_wp": 1.04,
+   "a_corr": 1.3125000000000002,
+   "hp_np_a1": 0.9503271803799732,
+   "hp_np_oracle": 0.9504198687986447,
+   "med_a_tile_np": 1.04,
+   "wald_rmse_ratio_b8a": 0.4563756511876471,
+   "wald_rmse_ratio_all": 0.4984003653723101
+  },
+  "test_ood": {
+   "n_tiles": 624,
+   "n_units": 42,
+   "a_np": 1.06,
+   "a_wt": 1.35,
+   "a_wp": 1.09,
+   "a_corr": 1.3128440366972478,
+   "hp_np_a1": 0.9475032146686915,
+   "hp_np_oracle": 0.947638300209205,
+   "med_a_tile_np": 1.06,
+   "wald_rmse_ratio_b8a": 0.4540853390321192,
+   "wald_rmse_ratio_all": 0.5081749466742348,
+   "d_cal_minus_1": -0.0017319727647865221,
+   "npos": 0,
+   "p_cal_vs_1": 0.0
+  }
+ },
+ "a_cal_test": 1.3125000000000002,
+ "P1": false,
+ "P2": false
+}

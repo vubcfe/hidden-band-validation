@@ -1,0 +1,83 @@
+% Fig. 1: hidden-band validation pipeline. pdflatex Fig_pipeline.tex && pdftops -eps Fig_pipeline.pdf
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage[eulergreek]{sansmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\definecolor{cblue}{HTML}{257DE0}
+\definecolor{corange}{HTML}{F47230}
+\definecolor{cgreen}{HTML}{00B894}
+\definecolor{cink}{HTML}{222222}
+\definecolor{cgrey}{HTML}{6B6B6B}
+\pgfdeclarelayer{back}
+\pgfsetlayers{back,background,main}
+\begin{document}
+\sansmath
+\begin{tikzpicture}[
+  font=\footnotesize, >={Latex[length=2mm]}, node distance=4mm and 5mm,
+  box/.style={draw=cink, rounded corners=1.5pt, align=center, inner sep=3pt, minimum height=8mm, fill=white},
+  data/.style={box, fill=black!4},
+  op/.style={box, dashed, draw=cgrey},
+  net/.style={box, very thick, draw=cblue, fill=cblue!8, text width=19mm},
+  cin/.style={box, text width=30mm},
+  cout/.style={box, text width=21mm},
+  truth/.style={box, very thick, draw=corange, fill=corange!8},
+  res/.style={box, very thick, draw=cgreen, fill=cgreen!8},
+  lane/.style={draw=cgrey, rounded corners=3pt, inner sep=4pt},
+  lab/.style={font=\footnotesize\bfseries, text=cink, anchor=north west, fill=white, inner sep=1pt}
+]
+% ---------------- input and synthesis
+\node[data] (s2) {Sentinel-2 10\,m bands\\ $g=(g_{B2},g_{B3},g_{B4},g_{B8})$};
+\node[data, below left=7mm and -14mm of s2] (h) {hidden band $h$\\ (e.g.\ B8), 10\,m};
+\node[data, below right=7mm and -14mm of s2] (g) {guides $g_{-h}$, 10\,m};
+\draw[->] (s2) -- (h);
+\draw[->] (s2) -- (g);
+\node[op, below=6mm of h] (D) {$D_{0.29}$: MTF-matched\\ blur + decimation};
+\node[data, below=5mm of D] (h20) {synthetic 20\,m band\\ $h_{20}=D_{0.29}(h)$};
+\draw[->] (h) -- (D);
+\draw[->] (D) -- (h20);
+
+% ---------------- training lane (Wald octave)
+\node[cin, right=24mm of s2.east, anchor=west, yshift=-2mm] (tin)
+  {input: $D_{0.29}h_{20}$ (40\,m)\\ + $D_{0.24}\,g_{-h}$ (20\,m)};
+\node[net, right=of tin] (ftr) {network $f$\\ (train)};
+\node[cout, right=of ftr] (tout) {output\\ 20\,m};
+\node[truth, text width=24mm, right=of tout] (tt) {target\\ $h_{20}$};
+\draw[->] (tin) -- (ftr);
+\draw[->] (ftr) -- (tout);
+\draw[<->, cgrey] (tout) -- node[above, font=\scriptsize]{L1} (tt);
+\begin{scope}[on background layer]
+  \node[lane, fit=(tin)(ftr)(tout)(tt), label={[lab, anchor=south west]north west:(1) Training and Wald-octave evaluation, 40\,m $\to$ 20\,m}] (lane1) {};
+\end{scope}
+\node[res, font=\scriptsize, anchor=north east] (walda) at ($(lane1.south east)+(0,-1.5mm)$) {Wald octave: $\alpha^\ast\approx 1$ (calibrated)};
+
+% ---------------- evaluation lane (native octave)
+\node[cin] (nin) at ($(tin |- h20)+(0,-10mm)$) {input: $h_{20}$ (20\,m)\\ + $g_{-h}$ (10\,m)};
+\node[net, right=of nin] (fev) {network $f$\\ (same weights)};
+\node[cout, right=of fev] (yhat) {$\hat y(\alpha)=U+\alpha R$\\ 10\,m};
+\node[truth, text width=24mm, right=of yhat] (ht) {truth: measured $h$\\ 10\,m (unseen by $f$)};
+\draw[->] (nin) -- (fev);
+\draw[->] (fev) -- (yhat);
+\draw[<->, cgrey] (yhat) -- node[above, font=\scriptsize]{$\mathcal{H}$} (ht);
+\begin{scope}[on background layer]
+  \node[lane, fit=(nin)(fev)(yhat)(ht), label={[lab, anchor=south west]north west:(2) Native-octave evaluation, 20\,m $\to$ 10\,m (the HBV test)}] (lane2) {};
+\end{scope}
+\node[res, font=\scriptsize, anchor=north east, align=left] (alpha) at ($(lane2.south east)+(0,-1.5mm)$)
+  {native octave: $\alpha^\ast_{\text{MSE}},\alpha^\ast_{\text{corr}}<1$ (over-injection);\ gain $\alpha_{\text{cal}}$ fitted on test blocks};
+
+% ---------------- connections: one bus carries h20 (from below) and the guides (joining) to both lanes
+\coordinate (xb) at ($(tin.west)+(-8mm,0)$);
+\draw[->] (h20.east) -| (xb |- tin.west) -- (tin.west);
+\draw (g.east) -- (xb |- g.east);
+\fill (xb |- g.east) circle (1.3pt);
+\draw[->] (xb |- h20.east) |- (nin.west);
+\fill (xb |- h20.east) circle (1.3pt);
+\node[font=\scriptsize, text=cgrey, anchor=east, align=right] at ($(xb |- g.east)!0.5!(xb |- nin.west)+(-0.8mm,0)$) {$h_{20}$,\\ $g_{-h}$};
+\begin{pgfonlayer}{back}
+\draw[->, dashed, cblue, thick] (ftr.south) -- node[right, font=\scriptsize, text=cblue]{weights} (fev.north);
+\end{pgfonlayer}
+\end{tikzpicture}
+\end{document}
